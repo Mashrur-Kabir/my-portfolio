@@ -1,158 +1,172 @@
 "use client";
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef, useState } from "react";
-import { ExternalLink, GitBranch, ArrowRight } from "lucide-react";
+
+import { useRef } from "react";
 import Link from "next/link";
-import { projects } from "@/data/projects";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
+import { ArrowUpRight, ExternalLink } from "lucide-react";
+import { FaGithub } from "react-icons/fa6";
+import SectionHeading from "@/components/ui/SectionHeading";
+import Keycap from "@/components/ui/Keycap";
+import ProjectArt from "@/components/ui/ProjectArt";
+import { categoryLabel, projects, type Project } from "@/data/projects";
 
-const filters = ["All", "fullstack", "ai", "qa"] as const;
-type Filter = (typeof filters)[number];
+function Card({
+  project,
+  i,
+  total,
+  progress,
+}: {
+  project: Project;
+  i: number;
+  total: number;
+  progress: MotionValue<number>;
+}) {
+  const scale = useTransform(
+    progress,
+    [i / total, 1],
+    [1, Math.max(0.88, 1 - (total - 1 - i) * 0.035)],
+  );
+  const flip = i % 2 === 1;
 
-export default function Projects() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-  const [active, setActive] = useState<Filter>("All");
-
-  const filtered =
-    active === "All" ? projects : projects.filter((p) => p.category === active);
+  const onMove = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
 
   return (
-    <section id="projects" className="py-24 sm:py-28 lg:py-32 relative">
-      <div className="absolute left-1/3 bottom-0 w-96 h-96 bg-violet-electric/6 rounded-full blur-[120px]" />
+    <div
+      className="lg:sticky lg:pb-20"
+      style={{ top: `calc(6.5rem + ${i * 1.25}rem)` }}
+    >
+      <motion.article
+        style={{ scale }}
+        onPointerMove={onMove}
+        className="panel group relative origin-top overflow-hidden rounded-[2rem]"
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          style={{
+            background:
+              "radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) 13%, transparent), transparent 62%)",
+          }}
+        />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 40 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="mb-12 sm:mb-14">
-            <p className="font-mono text-cyan-neon text-sm mb-2">{`// 05. things I&apos;ve built`}</p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white">
-              Featured <span className="gradient-text">Projects</span>
-            </h2>
-            <div className="mt-4 h-[2px] w-16 bg-linear-to-r from-cyan-neon to-transparent" />
-          </div>
+        <div className="grid lg:min-h-[27rem] lg:grid-cols-[1.05fr_0.95fr]">
+          {/* Text */}
+          <div className="relative z-20 flex flex-col p-7 sm:p-10">
+            <div className="flex items-center justify-between font-mono text-[0.68rem] uppercase tracking-[0.2em] text-muted">
+              <span>
+                <span className="text-accent">0{i + 1}</span> / 0{total}
+              </span>
+              <span className="flex items-center gap-2">
+                {project.featured && (
+                  <span className="rounded-md bg-accent px-2 py-0.5 text-accent-ink">
+                    Featured
+                  </span>
+                )}
+                <span className="rounded-md border border-line px-2 py-0.5">
+                  {categoryLabel[project.category]}
+                </span>
+              </span>
+            </div>
 
-          {/* Filter tabs */}
-          <div className="flex flex-wrap gap-2 mb-10">
-            {filters.map((f) => (
-              <button
-                key={f}
-                onClick={() => setActive(f)}
-                className={`font-mono text-xs px-5 py-2 rounded-full border transition-all duration-200 capitalize ${
-                  active === f
-                    ? "bg-cyan-neon/15 border-cyan-neon/40 text-cyan-neon"
-                    : "border-white/10 text-white/50 hover:border-white/25 hover:text-white/75"
-                }`}
+            <h3 className="wonk mt-6 font-display text-5xl leading-[0.95] tracking-tight sm:text-6xl">
+              <Link
+                href={`/projects/${project.slug}`}
+                className="transition-colors hover:text-accent"
               >
-                {f === "All"
-                  ? "All"
-                  : f === "fullstack"
-                    ? "Full-Stack"
-                    : f === "ai"
-                      ? "AI / ML"
-                      : "QA"}
-              </button>
-            ))}
-          </div>
+                {project.title}
+              </Link>
+            </h3>
+            <p className="mt-3 font-mono text-xs uppercase tracking-wider text-muted">
+              {project.subtitle}
+            </p>
+            <p className="mt-5 max-w-lg leading-relaxed text-muted">
+              {project.description}
+            </p>
 
-          {/* Project grid */}
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-            {filtered.map((project, i) => (
-              <motion.div
-                key={project.slug}
-                initial={{ opacity: 0, y: 30 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="hover-lift-card glass rounded-[1.6rem] border border-white/5 overflow-hidden transition duration-150 ease-out hover:border-cyan-neon/20 hover:shadow-[0_16px_50px_rgba(0,212,255,0.12)] group flex flex-col"
+            <div className="mt-6 flex flex-wrap gap-1.5">
+              {project.stack.slice(0, 7).map((t) => (
+                <span
+                  key={t}
+                  className="rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-[0.65rem] uppercase tracking-wider"
+                >
+                  {t}
+                </span>
+              ))}
+              {project.stack.length > 7 && (
+                <span className="px-1 py-1 font-mono text-[0.65rem] text-muted">
+                  +{project.stack.length - 7}
+                </span>
+              )}
+            </div>
+
+            <div className="mt-auto flex flex-wrap items-center gap-4 pt-9">
+              <Keycap
+                href={`/projects/${project.slug}`}
+                variant="accent"
+                size="sm"
               >
-                {/* Card header gradient */}
-                <div
-                  className={`h-2 w-full bg-linear-to-r ${project.gradient}`}
-                />
-
-                <div className="p-6 flex flex-col flex-1">
-                  {/* Category badge */}
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="font-mono text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-white/40 capitalize">
-                      {project.category === "fullstack"
-                        ? "Full-Stack"
-                        : project.category === "ai"
-                          ? "AI / ML"
-                          : "QA"}
-                    </span>
-                    {project.featured && (
-                      <span className="font-mono text-xs px-3 py-1 rounded-full bg-cyan-neon/10 border border-cyan-neon/20 text-cyan-neon">
-                        Featured
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="font-display font-bold text-xl text-white mb-1 group-hover:text-cyan-neon transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="font-mono text-xs text-white/40 mb-4">
-                    {project.subtitle}
-                  </p>
-                  <p className="text-white/60 text-sm leading-relaxed mb-5 flex-1">
-                    {project.description}
-                  </p>
-
-                  {/* Stack tags (first 4) */}
-                  <div className="flex flex-wrap gap-1.5 mb-6">
-                    {project.stack.slice(0, 4).map((tech) => (
-                      <span
-                        key={tech}
-                        className="font-mono text-[10px] px-2 py-1 rounded bg-white/5 border border-white/8 text-white/50"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                    {project.stack.length > 4 && (
-                      <span className="font-mono text-[10px] px-2 py-1 rounded bg-white/5 border border-white/8 text-white/40">
-                        +{project.stack.length - 4} more
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-3 pt-4 border-t border-white/5">
-                    <Link
-                      href={`/projects/${project.slug}`}
-                      className="flex items-center gap-1.5 text-cyan-neon text-xs font-medium transition duration-150 ease-out"
-                    >
-                      View Details <ArrowRight size={13} />
-                    </Link>
-                    <div className="ml-auto flex gap-2">
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-8 h-8 glass rounded-full flex items-center justify-center border border-white/10 text-white/50 transition duration-150 ease-out hover:text-cyan-neon hover:border-cyan-neon/30"
-                        >
-                          <ExternalLink size={13} />
-                        </a>
-                      )}
-
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-8 h-8 glass rounded-full flex items-center justify-center border border-white/10 text-white/50 hover:text-cyan-neon hover:border-cyan-neon/30 transition-all"
-                      >
-                        <GitBranch size={13} />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+                Case study <ArrowUpRight className="size-3.5" />
+              </Keycap>
+              {project.liveUrl && (
+                <Keycap href={project.liveUrl} size="sm">
+                  <ExternalLink className="size-3.5" /> Live
+                </Keycap>
+              )}
+              <Keycap href={project.githubUrl} size="sm">
+                <FaGithub className="size-3.5" /> Code
+              </Keycap>
+            </div>
           </div>
-        </motion.div>
+
+          {/* Art */}
+          <ProjectArt
+            slug={project.slug}
+            className={`min-h-64 border-t border-line transition-transform duration-700 lg:min-h-full lg:border-t-0 ${
+              flip ? "lg:order-first lg:border-r" : "lg:border-l"
+            } border-line`}
+          />
+        </div>
+      </motion.article>
+    </div>
+  );
+}
+
+export default function Projects() {
+  const listRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: listRef,
+    offset: ["start start", "end end"],
+  });
+
+  return (
+    <section id="projects" className="relative py-28 sm:py-36">
+      <div className="bg-grid fade-y absolute inset-0 -z-10 opacity-40" />
+
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionHeading index="03" kicker="Selected work">
+          {projects.length} things I&apos;ve <em>built</em> and shipped.
+        </SectionHeading>
+
+        <div ref={listRef} className="space-y-8 lg:space-y-0">
+          {projects.map((p, i) => (
+            <Card
+              key={p.slug}
+              project={p}
+              i={i}
+              total={projects.length}
+              progress={scrollYProgress}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

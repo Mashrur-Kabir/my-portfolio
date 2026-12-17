@@ -1,17 +1,40 @@
-import { projects } from "@/data/projects";
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
   ExternalLink,
-  GitBranch,
-  Zap,
-  Lightbulb,
-  AlertCircle,
 } from "lucide-react";
+import { FaGithub } from "react-icons/fa6";
+import Keycap from "@/components/ui/Keycap";
+import Reveal from "@/components/ui/Reveal";
+import ProjectArt from "@/components/ui/ProjectArt";
+import { categoryLabel, projects } from "@/data/projects";
+import PaletteSwitcher from "@/components/themes/PaletteSwitcher";
+import ThemeToggle from "@/components/themes/ThemeToggle";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const p = projects.find((x) => x.slug === slug);
+  if (!p) return {};
+  return {
+    title: p.title,
+    description: p.description,
+    openGraph: {
+      title: `${p.title} — ${p.subtitle}`,
+      description: p.description,
+    },
+  };
 }
 
 export default async function ProjectPage({
@@ -20,114 +43,155 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
-  if (!project) notFound();
+  const i = projects.findIndex((p) => p.slug === slug);
+  if (i === -1) notFound();
+
+  const project = projects[i];
+  const prev = projects[(i - 1 + projects.length) % projects.length];
+  const next = projects[(i + 1) % projects.length];
 
   return (
-    <main className="min-h-screen py-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-      {/* Back */}
-      <Link
-        href="/#projects"
-        className="inline-flex items-center gap-2 font-mono text-xs text-white/50 hover:text-cyan-neon mb-10 transition-colors group"
-      >
-        <ArrowLeft
-          size={14}
-          className="group-hover:-translate-x-1 transition-transform"
-        />{" "}
-        Back to Projects
-      </Link>
+    <main className="relative min-h-screen pb-24">
+      <div className="bg-grid fade-y absolute inset-x-0 top-0 -z-10 h-[40rem] opacity-40" />
 
-      {/* Header */}
-      <div
-        className={`h-1 w-24 rounded-full bg-linear-to-r ${project.gradient} mb-8`}
-      />
-      <div className="mb-2 flex flex-wrap items-center gap-3">
-        <span className="font-mono text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-white/40 capitalize">
-          {project.category === "fullstack"
-            ? "Full-Stack"
-            : project.category === "ai"
-              ? "AI / ML"
-              : "QA"}
-        </span>
-        {project.featured && (
-          <span className="font-mono text-xs px-3 py-1 rounded-full bg-cyan-neon/10 border border-cyan-neon/20 text-cyan-neon">
-            Featured
-          </span>
-        )}
-      </div>
-      <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mb-2">
-        {project.title}
-      </h1>
-      <p className="text-white/50 font-mono text-sm mb-8">{project.subtitle}</p>
-
-      {/* Action links */}
-      <div className="flex flex-wrap gap-3 mb-12">
-        {project.liveUrl && (
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-gradient text-void font-semibold px-5 py-2.5 rounded-full flex items-center gap-2 text-sm"
-          >
-            <ExternalLink size={14} /> Live Demo
-          </a>
-        )}
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="glass border border-cyan-neon/25 text-cyan-neon font-semibold px-5 py-2.5 rounded-full flex items-center gap-2 text-sm hover:bg-cyan-neon/10 transition-all"
-        >
-          <GitBranch size={14} /> View Code
-        </a>
-      </div>
-
-      {/* Stack */}
-      <div className="glass rounded-2xl p-6 border border-white/8 mb-8">
-        <h2 className="font-display font-semibold text-white mb-4 flex items-center gap-2">
-          <Zap size={16} className="text-cyan-neon" /> Tech Stack
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          {project.stack.map((tech) => (
-            <span
-              key={tech}
-              className="font-mono text-xs px-3 py-1.5 rounded-full bg-cyan-neon/8 border border-cyan-neon/15 text-cyan-neon/80"
-            >
-              {tech}
-            </span>
-          ))}
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-6 sm:px-8">
+        <Keycap href="/#projects" size="sm">
+          <ArrowLeft className="size-3.5" /> All projects
+        </Keycap>
+        <div className="flex items-center gap-2">
+          <PaletteSwitcher />
+          <ThemeToggle />
         </div>
-      </div>
+      </header>
 
-      {/* Description */}
-      <div className="glass rounded-2xl p-6 border border-white/8 mb-8">
-        <h2 className="font-display font-semibold text-white mb-4">
-          About This Project
-        </h2>
-        <p className="text-white/65 leading-relaxed">
-          {project.fullDescription}
-        </p>
-      </div>
-
-      {/* Challenges + Future */}
-      <div className="grid sm:grid-cols-2 gap-6">
-        <div className="glass rounded-2xl p-6 border border-white/8">
-          <h2 className="font-display font-semibold text-white mb-4 flex items-center gap-2">
-            <AlertCircle size={16} className="text-violet-soft" /> Challenges
-          </h2>
-          <p className="text-white/60 text-sm leading-relaxed">
-            {project.challenges}
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <Reveal className="mt-16">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
+            <span className="text-accent">0{i + 1}</span> / 0{projects.length} ·{" "}
+            {categoryLabel[project.category]}
+            {project.featured && " · Featured"}
           </p>
-        </div>
-        <div className="glass rounded-2xl p-6 border border-white/8">
-          <h2 className="font-display font-semibold text-white mb-4 flex items-center gap-2">
-            <Lightbulb size={16} className="text-yellow-400" /> Future
-            Improvements
-          </h2>
-          <p className="text-white/60 text-sm leading-relaxed">
-            {project.future}
+          <h1 className="wonk mt-4 font-display text-6xl leading-[0.92] tracking-tight sm:text-8xl">
+            {project.title}
+          </h1>
+          <p className="mt-5 max-w-2xl text-xl text-muted">
+            {project.subtitle}
           </p>
+
+          <div className="mt-9 flex flex-wrap gap-4">
+            {project.liveUrl && (
+              <Keycap href={project.liveUrl} variant="accent">
+                <ExternalLink className="size-4" /> Live demo
+              </Keycap>
+            )}
+            <Keycap href={project.githubUrl}>
+              <FaGithub className="size-4" /> View code
+            </Keycap>
+          </div>
+        </Reveal>
+
+        <Reveal className="mt-14">
+          <ProjectArt
+            slug={project.slug}
+            className="aspect-[16/9] rounded-[2rem] border border-line sm:aspect-[16/7]"
+          />
+        </Reveal>
+
+        <div className="mt-16 grid gap-12 lg:grid-cols-[0.62fr_1.38fr] lg:gap-16">
+          <Reveal className="lg:sticky lg:top-8 lg:self-start">
+            <aside className="panel p-6">
+              <p className="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted">
+                Tech stack
+              </p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {project.stack.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-[0.65rem] uppercase tracking-wider"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-6 border-t border-dashed border-line pt-5 font-mono text-[0.68rem] uppercase tracking-wider text-muted">
+                <p className="flex justify-between">
+                  <span>Category</span>
+                  <span className="text-ink">
+                    {categoryLabel[project.category]}
+                  </span>
+                </p>
+                <p className="mt-2 flex justify-between">
+                  <span>Role</span>
+                  <span className="text-ink">Solo · end to end</span>
+                </p>
+              </div>
+            </aside>
+          </Reveal>
+
+          <div className="space-y-16">
+            <Reveal>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                01 — Overview
+              </p>
+              <p className="mt-4 text-lg leading-[1.75] text-muted sm:text-xl">
+                {project.fullDescription}
+              </p>
+            </Reveal>
+
+            <Reveal>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                02 — The hard part
+              </p>
+              <blockquote className="wonk mt-4 border-l-2 border-accent pl-6 font-display text-2xl italic leading-snug sm:text-3xl">
+                {project.challenges}
+              </blockquote>
+            </Reveal>
+
+            <Reveal>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                03 — What&apos;s next
+              </p>
+              <p className="mt-4 text-lg leading-[1.75] text-muted">
+                {project.future}
+              </p>
+            </Reveal>
+          </div>
         </div>
+
+        <Reveal className="mt-24">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              { p: prev, dir: "Previous", icon: ArrowLeft },
+              { p: next, dir: "Next", icon: ArrowRight },
+            ].map(({ p, dir, icon: Icon }) => (
+              <Link
+                key={dir}
+                href={`/projects/${p.slug}`}
+                className={`panel group p-6 transition-transform duration-300 hover:-translate-y-1 ${
+                  dir === "Next" ? "sm:text-right" : ""
+                }`}
+              >
+                <p
+                  className={`flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-muted ${
+                    dir === "Next" ? "sm:justify-end" : ""
+                  }`}
+                >
+                  {dir === "Previous" && <Icon className="size-3.5" />}
+                  {dir} project
+                  {dir === "Next" && <Icon className="size-3.5" />}
+                </p>
+                <p className="wonk mt-2 font-display text-3xl transition-colors group-hover:text-accent">
+                  {p.title}
+                </p>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-10 flex justify-center">
+            <Keycap href="/#contact" variant="accent">
+              Start a project together <ArrowUpRight className="size-4" />
+            </Keycap>
+          </div>
+        </Reveal>
       </div>
     </main>
   );

@@ -11,7 +11,6 @@ export interface Project {
   future: string;
   featured: boolean;
   category: "fullstack" | "ai" | "qa";
-  gradient: string;
 }
 
 export const projects: Project[] = [
@@ -45,7 +44,6 @@ export const projects: Project[] = [
       "A recommendation engine powered by viewing history and a real-time admin analytics dashboard showing revenue, churn, and engagement metrics.",
     featured: true,
     category: "fullstack",
-    gradient: "from-cyan-500 to-blue-600",
   },
   {
     slug: "velvet-bite",
@@ -75,7 +73,6 @@ export const projects: Project[] = [
       "Real-time order tracking via WebSockets and a delivery-partner interface with route optimization.",
     featured: true,
     category: "fullstack",
-    gradient: "from-violet-500 to-purple-600",
   },
   {
     slug: "legal-ai",
@@ -103,7 +100,6 @@ export const projects: Project[] = [
       "Multi-document cross-referencing across entire case files, and domain-tuned embeddings trained on legal corpora for higher retrieval precision.",
     featured: true,
     category: "ai",
-    gradient: "from-emerald-500 to-cyan-600",
   },
   {
     slug: "basap",
@@ -128,7 +124,6 @@ export const projects: Project[] = [
       "Extend the pipeline to multilingual datasets and additional domains beyond text classification.",
     featured: false,
     category: "ai",
-    gradient: "from-orange-500 to-rose-600",
   },
   {
     slug: "bistro-noir",
@@ -154,7 +149,6 @@ export const projects: Project[] = [
       "Real-time order status updates via WebSockets, table reservation system, and a customer review module.",
     featured: false,
     category: "fullstack",
-    gradient: "from-amber-500 to-orange-600",
   },
   {
     slug: "automation-selenium",
@@ -173,7 +167,6 @@ export const projects: Project[] = [
       "CI integration via GitHub Actions and cross-browser parallel execution with Selenium Grid.",
     featured: false,
     category: "qa",
-    gradient: "from-teal-500 to-green-600",
   },
   {
     slug: "selenium-maven",
@@ -191,6 +184,11 @@ export const projects: Project[] = [
       "Integrate with Allure for richer test reporting and extend to API testing with REST Assured.",
     featured: false,
     category: "qa",
-    gradient: "from-red-500 to-pink-600",
   },
 ];
+
+export const categoryLabel: Record<Project["category"], string> = {
+  fullstack: "Full-Stack",
+  ai: "AI / ML",
+  qa: "Testing & QA",
+};

@@ -1,164 +1,211 @@
 "use client";
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef } from "react";
-import { Terminal, Zap, Coffee, Music } from "lucide-react";
 
-const interests = [
-  { icon: Terminal, label: "Open-Source Tinkering" },
-  { icon: Coffee, label: "Coffee & Late-Night Builds" },
-  { icon: Music, label: "Music & Gaming" },
-  { icon: Zap, label: "AI Research & Experiments" },
+import { useRef } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
+import {
+  Coffee,
+  Layers,
+  Music,
+  MousePointerClick,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+  Zap,
+} from "lucide-react";
+import SectionHeading from "@/components/ui/SectionHeading";
+import Reveal from "@/components/ui/Reveal";
+import CopyButton from "@/components/ui/CopyButton";
+
+const EMAIL = "mashrurkabirriyan@gmail.com";
+
+const story =
+  "I'm a full-stack developer from Dhaka who graduated in July 2026 with a B.Sc. in Computing & Information Systems, majoring in AI in IoT. Somewhere along the way I stopped treating projects as coursework and started treating them as products. I've shipped seven production-grade applications — Multi-Vendor platforms, RAG-powered AI tools and QA frameworks — and my current obsession is quietly embedding intelligence into everyday web software.";
+
+const highlight = new Set(["products", "six", "intelligence", "shipped"]);
+
+const ledger = [
+  ["Based in", "Dhaka, Bangladesh"],
+  ["Degree", "B.Sc. in CIS · AI in IoT"],
+  ["Graduated", "29 July 2026"],
+  ["Convocation", "04 January 2027"],
+  ["CGPA", "3.97 / 4.00"],
+  ["Working", "Solo · full-stack · AI"],
 ];
 
+const principles = [
+  {
+    icon: MousePointerClick,
+    title: "Thoughtful UX",
+    text: "Interfaces that explain themselves and respond instantly.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Reliable systems",
+    text: "Validation at every boundary, authorization on the server.",
+  },
+  {
+    icon: Layers,
+    title: "Clean architecture",
+    text: "Service layers and clear domains instead of tangled handlers.",
+  },
+  {
+    icon: Zap,
+    title: "Fast iteration",
+    text: "Small, shippable steps with tests guarding the path.",
+  },
+];
+
+const beyond = [
+  { icon: Terminal, label: "Open-source tinkering" },
+  { icon: Coffee, label: "Late-night builds" },
+  { icon: Music, label: "Music & gaming" },
+  { icon: Sparkles, label: "AI experiments" },
+];
+
+function Word({
+  word,
+  progress,
+  range,
+}: {
+  word: string;
+  progress: MotionValue<number>;
+  range: [number, number];
+}) {
+  const opacity = useTransform(progress, range, [0.16, 1]);
+  const isHot = highlight.has(word.replace(/[^a-z]/gi, "").toLowerCase());
+  return (
+    <motion.span
+      style={{ opacity }}
+      className={`mr-[0.28em] inline-block ${isHot ? "italic text-accent" : ""}`}
+    >
+      {word}
+    </motion.span>
+  );
+}
+
 export default function About() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: textRef,
+    offset: ["start 0.85", "end 0.45"],
+  });
+  const words = story.split(" ");
 
   return (
-    <section id="about" className="py-24 sm:py-28 lg:py-32 relative">
-      <div className="absolute left-0 top-1/2 w-72 h-72 bg-violet-electric/8 rounded-full blur-[100px]" />
+    <section id="about" className="relative py-28 sm:py-36">
+      <div className="bg-dots fade-y absolute inset-0 -z-10 opacity-50" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 40 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          {/* Section header */}
-          <div className="mb-14 sm:mb-16">
-            <p className="font-mono text-cyan-neon text-sm mb-2">{`// 01. who am I`}</p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white">
-              About <span className="gradient-text">Me</span>
-            </h2>
-            <div className="mt-4 h-[2px] w-16 bg-linear-to-r from-cyan-neon to-transparent" />
-          </div>
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionHeading index="01" kicker="About">
+          A developer who ships <em>products</em>, not just projects.
+        </SectionHeading>
 
-          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 items-start">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={inView ? { opacity: 1, x: 0 } : {}}
-              transition={{ delay: 0.1, duration: 0.55 }}
-              className="section-shell rounded-[2rem] p-8 sm:p-10"
-            >
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-neon/20 bg-cyan-neon/10 px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.28em] text-cyan-neon">
-                <span className="h-2 w-2 rounded-full bg-cyan-neon" />
-                Product-minded engineer
-              </div>
-              <div className="mt-6 space-y-5 text-base leading-8 text-white/70">
-                <p>
-                  Hey — I&apos;m Mashrur. I&apos;m a final-year Computing &
-                  Information Systems student at Daffodil International
-                  University, graduating June 2026, and somewhere along the way
-                  I made a shift from just understanding how things work to
-                  actually{" "}
-                  <span className="font-semibold text-white">
-                    shipping things that work
-                  </span>
-                  .
-                </p>
-                <p>
-                  That shift happened when I stopped treating projects as
-                  coursework and started treating them as products. Since then
-                  I&apos;ve built six production-grade applications — full-stack
-                  SaaS platforms, AI-assisted workflows, and operational tools
-                  that are designed to feel effortless for end users.
-                </p>
-                <p>
-                  My current obsession is the intersection of web development
-                  and AI. I&apos;ve been building with{" "}
-                  <span className="font-semibold text-violet-soft">
-                    LangChain, RAG pipelines, ChromaDB
-                  </span>
-                  , and experimenting with LLM-based automation because I
-                  believe the most compelling software over the next few years
-                  will be the kind that quietly embeds intelligence into daily
-                  workflows.
-                </p>
-              </div>
+        <div className="grid gap-14 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20">
+          {/* ───── Sticky ID ledger ───── */}
+          <Reveal className="lg:sticky lg:top-28 lg:self-start">
+            <aside className="panel relative overflow-hidden p-7">
+              <div className="bg-hatch absolute -right-10 -top-10 size-40 rotate-12 opacity-80" />
+              <p className="relative font-mono text-[0.65rem] uppercase tracking-[0.22em] text-muted">
+                Field notes — Nº 001
+              </p>
+              <h3 className="wonk relative mt-2 font-display text-3xl leading-tight">
+                Md. Mashrur <span className="italic text-accent">Kabir</span>
+              </h3>
 
-              <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
-                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-slate-400">
-                  What I care about
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {[
-                    "Thoughtful UX",
-                    "Reliable systems",
-                    "Clean architecture",
-                    "Fast iteration",
-                  ].map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-full border border-cyan-neon/15 bg-cyan-neon/10 px-3 py-1 text-xs text-cyan-neon"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-
-            <div className="space-y-6">
-              <motion.div
-                initial={{ opacity: 0, y: 22 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ delay: 0.2, duration: 0.45 }}
-                className="glass rounded-[1.6rem] p-6 border border-cyan-neon/10"
-              >
-                <h3 className="font-display font-semibold text-white mb-4 flex items-center gap-2">
-                  <span className="h-4 w-1.5 rounded-full bg-cyan-neon" />
-                  Quick Info
-                </h3>
-                {[
-                  ["🎓", "B.Sc. CIS — Daffodil International University"],
-                  ["📅", "Graduating June 2026"],
-                  ["⭐", "CGPA: 3.96 / 4.00"],
-                  ["📍", "Dhaka, Bangladesh"],
-                  ["💼", "Open to full-time & freelance"],
-                  ["✉️", "mashrurkabirriyan@gmail.com"],
-                ].map(([emoji, text]) => (
-                  <div
-                    key={text}
-                    className="flex items-start gap-3 py-2 text-sm text-white/70"
-                  >
-                    <span className="mt-0.5">{emoji}</span>
-                    <span>{text}</span>
+              <dl className="relative mt-7 space-y-3.5">
+                {ledger.map(([k, v]) => (
+                  <div key={k} className="flex items-baseline gap-3 text-sm">
+                    <dt className="shrink-0 font-mono text-[0.68rem] uppercase tracking-wider text-muted">
+                      {k}
+                    </dt>
+                    <span className="mb-1 h-px flex-1 border-b border-dashed border-line" />
+                    <dd className="text-right font-medium">{v}</dd>
                   </div>
                 ))}
-              </motion.div>
+              </dl>
 
-              <motion.div
-                initial={{ opacity: 0, y: 22 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ delay: 0.3, duration: 0.45 }}
-                className="glass rounded-[1.6rem] p-6 border border-violet-soft/10"
-              >
-                <h3 className="font-display font-semibold text-white mb-4 flex items-center gap-2">
-                  <span className="h-4 w-1.5 rounded-full bg-violet-soft" />
-                  Beyond Code
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  {interests.map(({ icon: Icon, label }) => (
-                    <div
-                      key={label}
-                      className="hover-lift-soft flex items-center gap-3 rounded-xl border border-white/8 bg-white/5 px-3 py-3 transition duration-150 ease-out hover:border-cyan-neon/20 group"
-                    >
-                      <Icon
-                        size={16}
-                        className="text-cyan-neon/60 transition-colors group-hover:text-cyan-neon shrink-0"
-                      />
-                      <span className="text-xs text-white/60 transition-colors group-hover:text-white/80">
-                        {label}
-                      </span>
+              <div className="relative mt-7 flex flex-wrap items-center gap-3">
+                <CopyButton value={EMAIL} />
+                <span className="inline-flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-wider text-muted">
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-2 opacity-70" />
+                    <span className="relative inline-flex size-2 rounded-full bg-accent-2" />
+                  </span>
+                  Available
+                </span>
+              </div>
+
+              {/* Barcode strip */}
+              <div
+                aria-hidden
+                className="relative mt-7 h-9 opacity-70"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 10px, var(--ink) 10px 13px, transparent 13px 16px)",
+                }}
+              />
+              <p className="relative mt-2 text-center font-mono text-[0.6rem] tracking-[0.4em] text-muted">
+                MK · DHAKA · 2026
+              </p>
+            </aside>
+          </Reveal>
+
+          {/* ───── Story + principles ───── */}
+          <div>
+            <p
+              ref={textRef}
+              className="wonk font-display text-[1.7rem] leading-[1.28] tracking-tight sm:text-4xl"
+            >
+              {words.map((w, i) => {
+                const start = i / words.length;
+                const end = Math.min(start + 1.6 / words.length, 1);
+                return (
+                  <Word
+                    key={`${w}-${i}`}
+                    word={w}
+                    progress={scrollYProgress}
+                    range={[start, end]}
+                  />
+                );
+              })}
+            </p>
+
+            <div className="mt-16 grid gap-4 sm:grid-cols-2">
+              {principles.map(({ icon: Icon, title, text }, i) => (
+                <Reveal key={title} delay={i * 0.08}>
+                  <div className="panel group h-full p-6 transition-transform duration-300 hover:-translate-y-1.5">
+                    <div className="mb-4 grid size-10 place-items-center rounded-xl border border-line bg-surface-2 text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-ink">
+                      <Icon className="size-5" />
                     </div>
-                  ))}
-                </div>
-              </motion.div>
+                    <h3 className="wonk font-display text-2xl">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                      {text}
+                    </p>
+                  </div>
+                </Reveal>
+              ))}
             </div>
+
+            <Reveal className="mt-12">
+              <p className="mb-4 font-mono text-[0.68rem] uppercase tracking-[0.22em] text-muted">
+                Beyond the code
+              </p>
+              <div className="flex flex-wrap gap-4 pb-2">
+                {beyond.map(({ icon: Icon, label }) => (
+                  <span key={label} className="keycap keycap--sm">
+                    <Icon className="size-3.5" />
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </Reveal>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
